@@ -1,13 +1,28 @@
 import os
+import streamlit as st
 from huggingface_hub import InferenceClient
 from dotenv import load_dotenv
 
+# Load local .env if it exists
 load_dotenv()
 
-HF_TOKEN = os.getenv("HF_TOKEN")
+# Priority: 
+# 1. Streamlit Secrets (for Cloud deployment)
+# 2. Environment Variables (for local .env or system vars)
+HF_TOKEN = None
+
+try:
+    if "HF_TOKEN" in st.secrets:
+        HF_TOKEN = st.secrets["HF_TOKEN"]
+except Exception:
+    # Not running in streamlit or secrets not set up
+    pass
 
 if not HF_TOKEN:
-    print("WARNING: HF_TOKEN not found in environment. Please check your .env file.")
+    HF_TOKEN = os.getenv("HF_TOKEN")
+
+if not HF_TOKEN:
+    st.error("⚠️ Hugging Face Token (HF_TOKEN) not found. If deployed, please add it to your platform's Secrets.")
 
 # Model configurations
 # You can change these to any Hugging Face model IDs
