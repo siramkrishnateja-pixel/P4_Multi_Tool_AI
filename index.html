@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Multi-Tool Hub</title>
+    <!-- Modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9d4edd;
+            --primary-hover: #c77dff;
+            --bg-gradient-start: #10002b;
+            --bg-gradient-end: #240046;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8f9fa;
+            --text-muted: #adb5bd;
+            --bg-input: rgba(0, 0, 0, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            padding: 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            z-index: 10;
+            min-height: 500px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0 0 1rem 0;
+            background: linear-gradient(to right, #e0aaff, #c77dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            flex-grow: 1;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            align-self: flex-start;
+            pointer-events: none; /* Let the card handle the click */
+        }
+        
+        .btn.active-btn {
+            pointer-events: auto; /* Buttons inside tools */
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .back-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .tool-view {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .tool-header {
+            margin-bottom: 2rem;
+        }
+        
+        .tool-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #e0aaff;
+        }
+        
+        .tool-header p {
+            color: var(--text-muted);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus, input[type="text"]:focus, select:focus {
+            border-color: var(--primary-hover);
+        }
+
+        select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+        
+        select option {
+            background: var(--bg-gradient-end);
+            color: white;
+        }
+        
+        .output-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid var(--primary);
+            display: none;
+        }
+        
+        .output-box h3 {
+            margin-top: 0;
+            color: var(--primary-hover);
+            margin-bottom: 1rem;
+        }
+
+        /* Chat styles */
+        .chat-container {
+            height: 350px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .chat-msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+        
+        .chat-msg.user {
+            background: var(--primary);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .chat-msg.bot {
+            background: rgba(255, 255, 255, 0.1);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        
+        .chat-input-area {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .chat-input-area input {
+            flex-grow: 1;
+        }
+        
+        .chat-input-area button {
+            width: auto;
+            margin-top: 0;
+            background: var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .blob {
+            position: absolute;
+            background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+            filter: blur(80px);
+            z-index: 1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        
+        .blob-1 { top: -50px; left: -50px; width: 300px; height: 300px; border-radius: 50%; }
+        .blob-2 { bottom: -50px; right: -50px; width: 400px; height: 400px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <!-- HUB VIEW -->
+        <div id="hub-view">
+            <header>
+                <h1>AI Multi-Tool Hub</h1>
+                <p class="subtitle">Explore three AI-powered utilities in one single application.</p>
+            </header>
+
+            <div class="grid">
+                <div class="card" onclick="openTool('summarizer')">
+                    <div class="card-icon">📝</div>
+                    <h2>Text Summarizer</h2>
+                    <p>Paste long blocks of text to receive a concise, accurate summary using advanced AI models.</p>
+                    <button class="btn">Try Summarizer</button>
+                </div>
+
+                <div class="card" onclick="openTool('idea')">
+                    <div class="card-icon">💡</div>
+                    <h2>Idea Generator</h2>
+                    <p>Feeling stuck? Brainstorm fresh, creative ideas by giving the AI a simple topic.</p>
+                    <button class="btn">Generate Ideas</button>
+                </div>
+
+                <div class="card" onclick="openTool('chat')">
+                    <div class="card-icon">💬</div>
+                    <h2>Simple Chatbot</h2>
+                    <p>Have a natural, flowing conversation with our friendly and helpful AI assistant.</p>
+                    <button class="btn">Start Chatting</button>
+                </div>
+
+                <div class="card" onclick="openTool('translator')">
+                    <div class="card-icon">🌍</div>
+                    <h2>Language Translator</h2>
+                    <p>Break language barriers by translating your text into multiple global languages.</p>
+                    <button class="btn">Try Translator</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUMMARIZER VIEW -->
+        <div id="summarizer-view" class="tool-view">
+            <button class="back-btn" onclick="showHub()">← Back to Hub</button>
+            <div class="tool-header">
+                <h2>📝 Text Summarizer</h2>
+                <p>Paste long blocks of text below to receive a concise summary.</p>
+            </div>
+            
+            <div class="input-group">
+                <textarea id="summary-input" rows="8" placeholder="Paste your text here..."></textarea>
+            </div>
+            <button class="btn active-btn" onclick="runSummarizer()">Summarize Text</button>
+            
+            <div class="output-box" id="summary-output-box">
+                <h3>Summary:</h3>
+                <p id="summary-result">Result will appear here...</p>
+            </div>
+        </div>
+
+        <!-- IDEA GENERATOR VIEW -->
+        <div id="idea-view" class="tool-view">
+            <button class="back-btn" onclick="showHub()">← Back to Hub</button>
+            <div class="tool-header">
+                <h2>💡 Idea Generator</h2>
+                <p>Give the AI a topic and it will brainstorm fresh ideas for you.</p>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="idea-input" placeholder="e.g., A marketing campaign for a sustainable shoe brand">
+            </div>
+            <button class="btn active-btn" onclick="runIdeaGenerator()">Generate Ideas</button>
+            
+            <div class="output-box" id="idea-output-box">
+                <h3>Generated Ideas:</h3>
+                <div id="idea-result">Ideas will appear here...</div>
+            </div>
+        </div>
+
+        <!-- CHATBOT VIEW -->
+        <div id="chat-view" class="tool-view">
+            <button class="back-btn" onclick="showHub()">← Back to Hub</button>
+            <div class="tool-header">
+                <h2>💬 Simple Chatbot</h2>
+                <p>Have a conversation with an AI assistant.</p>
+            </div>
+            
+            <div class="chat-container" id="chat-history">
+                <div class="chat-msg bot">Hello! I am your AI assistant. How can I help you today?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Message the bot..." onkeypress="handleChatEnter(event)">
+                <button class="btn active-btn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- TRANSLATOR VIEW -->
+        <div id="translator-view" class="tool-view">
+            <button class="back-btn" onclick="showHub()">← Back to Hub</button>
+            <div class="tool-header">
+                <h2>🌍 Language Translator</h2>
+                <p>Translate your text into multiple languages instantly.</p>
+            </div>
+            
+            <div class="input-group">
+                <textarea id="translate-input" rows="6" placeholder="Enter text to translate..."></textarea>
+            </div>
+            
+            <div class="input-group">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Target Language:</label>
+                <select id="translate-lang">
+                    <option value="French">French</option>
+                    <option value="Spanish">Spanish</option>
+                    <option value="German">German</option>
+                    <option value="Italian">Italian</option>
+                    <option value="Portuguese">Portuguese</option>
+                    <option value="Russian">Russian</option>
+                    <option value="Chinese">Chinese</option>
+                    <option value="Japanese">Japanese</option>
+                    <option value="Korean">Korean</option>
+                    <option value="Arabic">Arabic</option>
+                    <option value="Hindi">Hindi</option>
+                </select>
+            </div>
+            
+            <button class="btn active-btn" onclick="runTranslator()">Translate Text</button>
+            
+            <div class="output-box" id="translate-output-box">
+                <h3>Translation:</h3>
+                <p id="translate-result">Translation will appear here...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Detect if we are running from a local file or if we should use localhost:5001
+        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5001' : ''; 
+
+        // UI Navigation
+        function openTool(toolName) {
+            document.getElementById('hub-view').style.display = 'none';
+            document.getElementById('summarizer-view').style.display = 'none';
+            document.getElementById('idea-view').style.display = 'none';
+            document.getElementById('chat-view').style.display = 'none';
+            document.getElementById('translator-view').style.display = 'none';
+            
+            document.getElementById(toolName + '-view').style.display = 'block';
+        }
+
+        function showHub() {
+            document.getElementById('summarizer-view').style.display = 'none';
+            document.getElementById('idea-view').style.display = 'none';
+            document.getElementById('chat-view').style.display = 'none';
+            document.getElementById('translator-view').style.display = 'none';
+            
+            document.getElementById('hub-view').style.display = 'block';
+        }
+
+        // Real Tool Functions
+        async function runSummarizer() {
+            const input = document.getElementById('summary-input').value;
+            if (!input.trim()) return alert("Please enter some text to summarize.");
+            
+            const outBox = document.getElementById('summary-output-box');
+            const result = document.getElementById('summary-result');
+            const btn = document.querySelector('#summarizer-view .active-btn');
+            
+            outBox.style.display = 'block';
+            result.innerText = "Processing summary...";
+            btn.disabled = true;
+            btn.innerText = "Summarizing...";
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/summarize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: input })
+                });
+                const data = await response.json();
+                result.innerText = data.result || data.error;
+            } catch (err) {
+                console.error("Summarizer Error:", err);
+                result.innerText = "Error connecting to server. Please ensure 'python server.py' is running at http://localhost:5001";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Summarize Text";
+            }
+        }
+
+        async function runIdeaGenerator() {
+            const input = document.getElementById('idea-input').value;
+            if (!input.trim()) return alert("Please enter a topic.");
+            
+            const outBox = document.getElementById('idea-output-box');
+            const result = document.getElementById('idea-result');
+            const btn = document.querySelector('#idea-view .active-btn');
+            
+            outBox.style.display = 'block';
+            result.innerHTML = "Brainstorming ideas...";
+            btn.disabled = true;
+            btn.innerText = "Generating...";
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/idea`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic: input })
+                });
+                const data = await response.json();
+                // Format the result (handle basic markdown lists)
+                const formatted = (data.result || data.error).replace(/\n/g, '<br>');
+                result.innerHTML = formatted;
+            } catch (err) {
+                console.error("Idea Generator Error:", err);
+                result.innerHTML = "Error connecting to server. Please ensure 'python server.py' is running.";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Generate Ideas";
+            }
+        }
+
+        function handleChatEnter(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Maintain chat state for the session
+        let chatMessages = [{"role": "system", "content": "You are a helpful and friendly AI assistant."}];
+
+        async function sendMessage() {
+            const inputEl = document.getElementById('chat-input');
+            const msg = inputEl.value;
+            if (!msg.trim()) return;
+            
+            const history = document.getElementById('chat-history');
+            const btn = document.querySelector('#chat-view .chat-input-area .btn');
+            
+            // Add user message to UI
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg user';
+            userDiv.innerText = msg;
+            history.appendChild(userDiv);
+            
+            chatMessages.push({"role": "user", "content": msg});
+            
+            inputEl.value = '';
+            history.scrollTop = history.scrollHeight;
+            btn.disabled = true;
+
+            // Add bot thinking placeholder
+            const botDiv = document.createElement('div');
+            botDiv.className = 'chat-msg bot';
+            botDiv.innerText = "...";
+            history.appendChild(botDiv);
+            history.scrollTop = history.scrollHeight;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: chatMessages })
+                });
+                const data = await response.json();
+                botDiv.innerText = data.result || data.error;
+                chatMessages.push({"role": "assistant", "content": data.result});
+            } catch (err) {
+                console.error("Chatbot Error:", err);
+                botDiv.innerText = "Error connecting to server. Please ensure 'python server.py' is running.";
+            } finally {
+                btn.disabled = false;
+                history.scrollTop = history.scrollHeight;
+            }
+        }
+
+        async function runTranslator() {
+            const input = document.getElementById('translate-input').value;
+            const lang = document.getElementById('translate-lang').value;
+            if (!input.trim()) return alert("Please enter some text to translate.");
+            
+            const outBox = document.getElementById('translate-output-box');
+            const result = document.getElementById('translate-result');
+            const btn = document.querySelector('#translator-view .active-btn');
+            
+            outBox.style.display = 'block';
+            result.innerText = "Translating...";
+            btn.disabled = true;
+            btn.innerText = "Translating...";
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: input, target_lang: lang })
+                });
+                const data = await response.json();
+                result.innerText = data.result || data.error;
+            } catch (err) {
+                console.error("Translator Error:", err);
+                result.innerText = "Error connecting to server. Please ensure 'python server.py' is running.";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Translate Text";
+            }
+        }
+    </script>
+</body>
+</html>
